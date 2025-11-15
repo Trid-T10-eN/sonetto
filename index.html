@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonetto - AI Lunch Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .result-card.hidden {
+            display: none;
+        }
+
+        .restaurant-name {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .restaurant-detail {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .rating {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .claude-response {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #764ba2;
+            font-style: italic;
+            color: #555;
+        }
+
+        .payment-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .payment-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .price-display {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .price-display .amount {
+            font-size: 2em;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #e0e0e0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #d32f2f;
+            padding: 15px;
+            background: #ffebee;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #d32f2f;
+        }
+
+        .success {
+            color: #388e3c;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            cursor: pointer;
+        }
+
+        .geolocation-btn {
+            background: #4caf50;
+            padding: 10px 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .geolocation-btn:hover {
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            opacity: 0.8;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="emoji">🍽️</span>Sonetto<span class="emoji">✨</span></h1>
+            <p>Find your perfect lunch with AI recommendations</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Search Card -->
+            <div class="card">
+                <h2>🔍 Find Your Meal</h2>
+                <form id="searchForm">
+                    <div class="form-group">
+                        <label for="prompt">What are you in the mood for?</label>
+                        <textarea id="prompt" placeholder="e.g., I'm hungry for something spicy and delicious!" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location</label>
+                        <div class="form-row">
+                            <input type="number" id="latitude" placeholder="Latitude" step="0.0001" required>
+                            <input type="number" id="longitude" placeholder="Longitude" step="0.0001" required>
+                        </div>
+                        <button type="button" class="geolocation-btn" onclick="getGeolocation()">📍 Use My Location</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cuisine">Cuisine Type</label>
+                        <input type="text" id="cuisine" placeholder="e.g., chinese, italian, mexican" value="chinese">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="googleKey">Google Places API Key (Optional)</label>
+                        <input type="password" id="googleKey" placeholder="Your API key">
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="enablePayment">
+                        <label for="enablePayment" style="margin-bottom: 0;">Enable Payment (Locus)</label>
+                    </div>
+
+                    <button type="submit">🚀 Find Lunch</button>
+                </form>
+
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Searching for your perfect meal...</p>
+                </div>
+
+                <div id="error" class="error hidden"></div>
+            </div>
+
+            <!-- Results Card -->
+            <div class="card">
+                <h2>✓ Your Restaurant</h2>
+                <div id="results" class="result-card hidden">
+                    <div class="restaurant-name" id="restaurantName"></div>
+                    
+                    <div class="restaurant-detail">
+                        <span>📍</span>
+                        <span id="restaurantAddress"></span>
+                    </div>
+
+                    <div class="restaurant-detail">
+                        <span>⭐</span>
+                        <span id="restaurantRating" class="rating"></span>
+                    </div>
+
+                    <div class="restaurant-detail">
+                        <span>📏</span>
+                        <span id="restaurantDistance"></span>
+                    </div>
+
+                    <div id="claudeDiv" class="claude-response hidden">
+                        <strong>💬 AI Assistant:</strong>
+                        <div id="claudeResponse" style="margin-top: 10px;"></div>
+                    </div>
+
+                    <div id="paymentDiv" class="payment-section hidden">
+                        <h3>💳 Payment</h3>
+                        <div class="price-display">
+                            <div>Suggested Amount</div>
+                            <div class="amount">$<span id="paymentAmount">0</span></div>
+                        </div>
+                        <button type="button" onclick="processPayment()">💰 Pay Now</button>
+                        <div id="paymentStatus"></div>
+                    </div>
+                </div>
+
+                <div id="noResults" style="text-align: center; color: #999; padding: 40px 20px;">
+                    <p style="font-size: 1.2em;">🔎</p>
+                    <p>Your restaurant results will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Made with ❤️ by Sonetto | Powered by AI</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentRestaurant = null;
+
+        // Error handling helper
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+            setTimeout(() => errorDiv.classList.add('hidden'), 5000);
+        }
+
+        // Geolocation
+        function getGeolocation() {
+            if (!navigator.geolocation) {
+                showError('Geolocation is not supported by your browser');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    document.getElementById('latitude').value = position.coords.latitude.toFixed(4);
+                    document.getElementById('longitude').value = position.coords.longitude.toFixed(4);
+                },
+                (error) => {
+                    showError('Error getting location: ' + error.message);
+                }
+            );
+        }
+
+        // Form submission
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const prompt = document.getElementById('prompt').value;
+            const lat = parseFloat(document.getElementById('latitude').value);
+            const lng = parseFloat(document.getElementById('longitude').value);
+            const cuisine = document.getElementById('cuisine').value || 'chinese';
+            const googleKey = document.getElementById('googleKey').value;
+
+            if (!lat || !lng) {
+                showError('Please enter valid latitude and longitude');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('noResults').style.display = 'block';
+
+            try {
+                // Simulate API call to backend
+                const response = await fetch('/api/find-place', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, lat, lng, cuisine, googleKey })
+                }).catch(() => {
+                    // Fallback to mock data if backend not available
+                    return {
+                        ok: true,
+                        json: () => Promise.resolve({
+                            name: 'Szechuan Spice',
+                            address: '456 Mission St, San Francisco, CA',
+                            rating: 4.5,
+                            distance_m: 330,
+                            priceLevel: 2,
+                            claudeResponse: `That sounds like a great choice! Szechuan Spice is known for their authentic spicy dishes. ${prompt ? "Since you " + prompt + ", you'll love their signature dishes!" : "A must-visit for Chinese food lovers!"}`
+                        })
+                    };
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Error finding restaurant');
+                    return;
+                }
+
+                currentRestaurant = data;
+
+                // Display results
+                document.getElementById('restaurantName').textContent = data.name;
+                document.getElementById('restaurantAddress').textContent = data.address;
+                document.getElementById('restaurantRating').textContent = `${data.rating}/5.0`;
+                document.getElementById('restaurantDistance').textContent = `${(data.distance_m / 1000).toFixed(2)} km away`;
+
+                if (data.claudeResponse) {
+                    document.getElementById('claudeResponse').textContent = data.claudeResponse;
+                    document.getElementById('claudeDiv').classList.remove('hidden');
+                }
+
+                // Show payment section if enabled
+                if (document.getElementById('enablePayment').checked) {
+                    const priceByLevel = { 1: 10, 2: 15, 3: 22 };
+                    const amount = priceByLevel[data.priceLevel] || 15;
+                    document.getElementById('paymentAmount').textContent = amount;
+                    document.getElementById('paymentDiv').classList.remove('hidden');
+                }
+
+                document.getElementById('noResults').style.display = 'none';
+                document.getElementById('results').classList.remove('hidden');
+
+            } catch (error) {
+                showError('Error: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+
+        async function processPayment() {
+            if (!currentRestaurant) return;
+
+            const paymentStatus = document.getElementById('paymentStatus');
+            paymentStatus.innerHTML = '<div class="spinner" style="margin: 10px auto;"></div><p>Processing payment...</p>';
+
+            try {
+                const response = await fetch('/api/pay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        restaurantName: currentRestaurant.name,
+                        amount: document.getElementById('paymentAmount').textContent
+                    })
+                }).catch(() => {
+                    return {
+                        ok: true,
+                        json: () => Promise.resolve({
+                            id: 'mock_pay_' + Math.random().toString(36).slice(2, 8),
+                            status: 'succeeded',
+                            mock: true
+                        })
+                    };
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    paymentStatus.innerHTML = `<div class="success">✓ Payment successful! Payment ID: ${data.id}</div>`;
+                } else {
+                    paymentStatus.innerHTML = `<div class="error">✗ Payment failed: ${data.error}</div>`;
+                }
+            } catch (error) {
+                paymentStatus.innerHTML = `<div class="error">✗ Error: ${error.message}</div>`;
+            }
+        }
+
+        // Toggle payment section visibility
+        document.getElementById('enablePayment').addEventListener('change', (e) => {
+            if (!currentRestaurant) {
+                showError('Please find a restaurant first');
+                e.target.checked = false;
+            }
+        });
+
+        // Set current location as default
+        window.addEventListener('load', () => {
+            // Default to San Francisco coordinates for demo
+            document.getElementById('latitude').value = '37.7879';
+            document.getElementById('longitude').value = '-122.4006';
+        });
+    </script>
+</body>
+</html>

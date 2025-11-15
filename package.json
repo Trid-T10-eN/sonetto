@@ -1,0 +1,34 @@
+{
+  "name": "sonetto",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "cli": "node src/sonetto.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Trid-T10-eN/sonetto.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Trid-T10-eN/sonetto/issues"
+  },
+  "homepage": "https://github.com/Trid-T10-eN/sonetto#readme",
+  "description": "",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.69.0",
+    "axios": "^1.13.2",
+    "chalk": "^5.6.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^4.18.2",
+    "readline-sync": "^1.4.10",
+    "yargs": "^18.0.0"
+  }
+}
